@@ -473,6 +473,22 @@
     z-index: 1;
   }
 
+  .copy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(28px, 8vw, 120px);
+    width: min(1100px, 86vw);
+    margin: 0 auto;
+    padding: 0 0 24px;
+  }
+
+  .copy-grid p {
+    margin: 0;
+    color: #505750;
+    font-size: clamp(16px, 1.2vw, 20px);
+    line-height: 1.5;
+  }
+
   .yliteksti {
     position: absolute;
     top: var(--y, -2%);
@@ -579,6 +595,13 @@
     .div2.text-container {
       margin: 20px 0;
       padding: 20px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .copy-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
     }
   }
 
@@ -716,7 +739,6 @@
     <navi>
     <a href="business/index.html">Biz</a>
     <div class="dropdown">
-      <a href="business/internationalization.html">Internationalization</a>
       <a href="business/branding.html">Branding</a>
       <a href="business/leadership.html">Leadership</a>
     </div>
@@ -740,9 +762,6 @@
 <div class="yliteksti-container">
   <span class="yliteksti" style="--y: 7vw; --x: 15%;">Christmas</span>
   <span class="yliteksti2" style="--y: 18vw; --x: 30%;">Collection</span>
-  <span class="yliteksti-text" style="--y: 32vw; --x: 45%;">For Christmas 2025, I wanted to make use of the ceramic studio at Aalto University to experiment with art objects. I find it helpful to work within a certain frame, and this time the inspiration came from the joy of giving, creating Christmas gifts for my family.</span>
-  <span class="yliteksti-text" style="--y: 65vw; --x: 5%;">With this collection, I wanted to materialize an artistic inspiration that had been quietly bubbling beneath the surface for some time. After an autumn heavily focused on screen-based work, it also felt important to return to a more tactile process — to put my hands deep into clay and embrace improvisation.</span>
-  <span class="yliteksti-text" style="--y: 75vw; --x: 5%;">The jewelry boxes symbolize preservation, while their exterior reflects the value of what is held within. In these pieces, I wanted to combine two-dimensional patterns rooted in graphic design with a more three-dimensional expression.</span>
 </div>
 
 <div class="objects-grid">
@@ -769,6 +788,11 @@
       </div>
     </div>
   </div>
+
+  <section class="copy-grid" aria-label="About the Christmas collection">
+    <p>For Christmas 2025, I wanted to make use of the ceramic studio at Aalto University to experiment with art objects. I find it helpful to work within a certain frame, and this time the inspiration came from the joy of giving, creating Christmas gifts for my family.</p>
+    <p>With this collection, I wanted to materialize an artistic inspiration that had been quietly bubbling beneath the surface for some time. After an autumn heavily focused on screen-based work, it also felt important to return to a more tactile process — to put my hands deep into clay and embrace improvisation. The jewelry boxes symbolize preservation, while their exterior reflects the value of what is held within. In these pieces, I wanted to combine two-dimensional patterns rooted in graphic design with a more three-dimensional expression.</p>
+  </section>
 
   <!-- Rivi 3: kuva vasemmalta (pyörivä kranssi) + kalusteet -->
   <div class="row">
