@@ -1,0 +1,10 @@
+@media (hover: hover) and (pointer: fine) {
+    body:not(.home-page),
+    body:not(.home-page) *:not(input):not(textarea):not(select):not([contenteditable="true"]) {
+        cursor: url("./assets/img/hiiri-cursor.png") 6 5, auto !important;
+    }
+
+    body:not(.home-page) .cv-divider {
+        cursor: col-resize !important;
+    }
+}
