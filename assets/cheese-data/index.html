@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Cheeses</title>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <!-- Google Fonts: Cal Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&display=swap" rel="stylesheet">
+    <style>
+        body, svg, text {
+            font-family: 'Cal Sans', sans-serif;
+            color: #353534;
+        }
+        
+        body {
+            background-color: #d3c82c;
+        }
+        
+ @keyframes scroll-left {
+    0% {
+        transform: translateX(100%);  /* Alkaa oikealta */
+    }
+    100% {
+        transform: translateX(-100%); /* Liikkuu vasemmalle pois näkyvistä */
+    }
+}
+        
+        #cheese-scroll {
+            animation: scroll-left 15s linear infinite;
+            display: inline-flex !important;
+            flex-wrap: nowrap !important;
+        }
+        
+        #cheese-scroll:hover {
+            animation-play-state: paused;
+        }
+
+        /* Sunburst cheese scroll - animation duration asetetaan inline-stylella */
+        #sunburst-cheese-scroll {
+            animation-name: scroll-left;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            display: inline-flex !important;
+            flex-wrap: nowrap !important;
+        }
+        
+        #sunburst-cheese-scroll:hover {
+            animation-play-state: paused;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #E31C53;
+        }
+
+        /* Näytä scrollbari kokoajan flavor-listoissa */
+        div[style*="overflow-y: auto"] {
+            scrollbar-width: auto !important;
+            overflow-y: scroll !important;
+        }
+
+        /* Chrome/Safari/Edge - näytä scrollbari kokoajan */
+        div[style*="overflow-y: auto"]::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        div[style*="overflow-y: auto"]::-webkit-scrollbar-track {
+            background: #F0F0F0;
+        }
+
+        div[style*="overflow-y: auto"]::-webkit-scrollbar-thumb {
+            background: #F04172;
+            border-radius: 6px;
+        }
+
+        div[style*="overflow-y: auto"]::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+
+        .flavor-rect {
+            transition: filter 0.05s ease, stroke 0.05s ease, stroke-width 0.05s ease;
+        }
+
+        .flavor-rect.hovered {
+            filter: brightness(1.15);
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+
+//-------CLEANING DATA-------------------------------------------------------------------------------------
+//Start by analysing the raw data in the console   
+     //PROJECT STEPS BY VARIABLES TO BE USED LATER IN VISUALISATION  
+        d3.csv("cheeses.csv").then(data => {
+
+            // Fix empty countries based on region info FIRST
+            data.forEach(d => {
+                if (d.region === "Carrigtwohill" && !d.country) {
+                    d.country = "Ireland";
+                }
+                if (d.region === "Cornwall" && !d.country) {
+                    d.country = "United Kingdom";
+                }
+                if (d.region === "North East Victoria" && !d.country) {
+                    d.country = "Australia";
+                }
+                if (d.region === "Veneto" && !d.country) {
+                    d.country = "Italy";
+                }
+                if (d.region === "Inagh, Co Clare" && !d.country) {
+                    d.country = "Ireland";
+                }
+            });
+
+                  // Fix type values for specific cheeses
+            data.forEach(d => {
+                if (d.name === "Le Moutier") {
+                    d.type = "hard";
+                }
+            });
+
+
+            console.log("Aluksi oli:", data.length, "riviä");
+
+            // Fix type values for specific cheeses
+            data.forEach(d => {
+                if (d.name === "Le Moutier") {
+                    d.type = "hard";
+                }
+                // semi-soft, firm -> soft
+                if (d.type === "semi-soft, firm") {
+                    d.type = "soft";
+                }
+                // fresh soft, hard, artisan -> soft
+                if (d.type === "fresh soft, hard, artisan") {
+                    d.type = "soft";
+                }
+                // hard, soft-ripened -> hard
+                if (d.type === "hard, soft-ripened") {
+                    d.type = "hard";
+                }
+                // firm, blue-veined -> soft
+                if (d.type === "firm, blue-veined") {
+                    d.type = "soft";
+                }
+                // fresh firm -> soft
+                if (d.type === "fresh firm") {
+                    d.type = "soft";
+                }
+                // semi-hard, soft-ripened -> hard
+                if (d.type === "semi-hard, soft-ripened") {
+                    d.type = "hard";
+                }
+                // firm, soft-ripened -> soft
+                if (d.type === "firm, soft-ripened") {
+                    d.type = "soft";
+                }
+                // semi-soft, hard, artisan -> soft
+                if (d.type === "semi-soft, hard, artisan") {
+                    d.type = "soft";
+                }
+                // semi-firm, processed -> hard
+                if (d.type === "semi-firm, processed") {
+                    d.type = "hard";
+                }
+                // fresh firm, artisan -> soft
+                if (d.type === "fresh firm, artisan") {
+                    d.type = "soft";
+                }
+                // fresh firm, artisan, soft-ripened -> soft
+                if (d.type === "fresh firm, artisan, soft-ripened") {
+                    d.type = "soft";
+                }
+                // firm, artisan, blue-veined -> soft
+                if (d.type === "firm, artisan, blue-veined") {
+                    d.type = "soft";
+                }
+                // firm, artisan, brined -> soft
+                if (d.type === "firm, artisan, brined") {
+                    d.type = "soft";
+                }
+                // semi-firm, blue-veined -> soft
+                if (d.type === "semi-firm, blue-veined") {
+                    d.type = "soft";
+                }
+                // firm, brined -> soft
+                if (d.type === "firm, brined") {
+                    d.type = "soft";
+                }
+            });
+
+            // Remove entries with fresh firm, soft-ripened type
+            data = data.filter(d => d.type !== "fresh firm, soft-ripened");
+            
+            // Remove entries with soft, hard, artisan type
+            data = data.filter(d => d.type !== "soft, hard, artisan");
+
+            // Simplify type values: if contains "soft" -> soft, if contains "hard" -> hard
+            data.forEach(d => {
+                const typeStr = d.type.toLowerCase();
+                if (typeStr.includes("soft")) {
+                    d.type = "soft";
+                } else if (typeStr.includes("hard")) {
+                    d.type = "hard";
+                } else if (typeStr.includes("firm")) {
+                    d.type = "hard";
+                }
+            });
+
+
+            // Remove entries with empty country or invalid type
+            data = data.filter(d => d.country && d.country.trim() !== "");
+
+            // Remove entries with invalid type values
+            data = data.filter(d => {
+            if (!d.type) return false;
+            const t = d.type.trim().toLowerCase();
+            return t !== "" && t !== "na";
+            })
+
+            // Remove entries with type "artisan"
+            data = data.filter(d => !(d.type && d.type.toLowerCase().trim() === "artisan"));
+
+ // Remove entries without flavor or with NA
+            data = data.filter(d => {
+                if (!d.flavor) return false;
+                const f = d.flavor.trim().toLowerCase();
+                return f !== "" && f !== "na";
+            });
+
+
+            console.log("Poistettu tyhjät rivit. Jäljellä:", data.length, "riviä");
+
+            // Remove "Middle East" from country field (but keep other countries in the same row)
+            data.forEach(d => {
+                if (d.country) {
+                    const countries = d.country.split(",").map(c => c.trim());
+                    const filtered = countries.filter(c => c !== "Middle East");
+                    d.country = filtered.join(", ");
+                }
+            });
+
+            // Remove rows that now have empty country
+            data = data.filter(d => d.country && d.country.trim() !== "");
+
+
+            const countries = new Set(data.map(d => d.country));
+                console.log("Eri maita:", countries.size);
+                //Set(83) --> have to be mapped into continents
+            const types = new Set(data.map(d => d.type));
+                console.log("Type-arvot:", types);
+                //Set(85) --> have to be mapped into two or three categories
+            const flavors = new Set(data.map(d => d.flavor));
+                console.log("Makuarvot:", flavors);
+                    //Set(627) --> have to be mapped into colours and checked if there is just different order of the same words
+
+            console.log(data)
+
+            // UUSI DATAJOUKKO: Siivoa milk-sarake ja luo laajennettu data
+            // 1) Poista rivit joissa milk on tyhjä
+            data = data.filter(d => d.milk && d.milk.trim() !== "");
+            
+            console.log("Poistettu tyhjät milk-arvot. Jäljellä:", data.length, "riviä");
+
+            // 2) Laajennus: milk-arvot joissa pilkkuja jaetaan omiksi riveiksi
+            function parseMilks(milkString) {
+                if (!milkString) return [];
+                return milkString.split(",").map(m => m.trim());
+            }
+
+            const expandedDataWithMilk = data.flatMap(d => {
+                const milks = parseMilks(d.milk);
+                return milks.map(milk => ({
+                    ...d,
+                    milk: milk
+                }));
+            });
+
+            console.log("Laajennettu milk-sarakkeen perusteella. Alunperin:", data.length, "riviä → Nyt:", expandedDataWithMilk.length, "riviä");
+
+//------------------------------------------------------------------------------------
+
+    const countryToContinent = {
+        // EUROPE
+        "Albania": "Europe",
+        "Austria": "Europe",
+        "Belgium": "Europe",
+        "Bulgaria": "Europe",
+        "Croatia": "Europe",
+        "Cyprus": "Europe",
+        "Czech Republic": "Europe",
+        "Denmark": "Europe",
+        "England": "Europe",
+        "Finland": "Europe",
+        "France": "Europe",
+        "Germany": "Europe",
+        "Great Britain": "Europe",
+        "Greece": "Europe",
+        "Holland": "Europe",
+        "Hungary": "Europe",
+        "Iceland": "Europe",
+        "Ireland": "Europe",
+        "Italy": "Europe",
+        "Lithuania": "Europe",
+        "Macedonia": "Europe",
+        "Netherlands": "Europe", // includes "Holland"
+        "Norway": "Europe",
+        "Poland": "Europe",
+        "Portugal": "Europe",
+        "Romania": "Europe",
+        "Scotland": "Europe", // part of United Kingdom (not sovereign state)
+        "Serbia": "Europe",
+        "Slovakia": "Europe",
+        "Spain": "Europe",
+        "Sweden": "Europe",
+        "Switzerland": "Europe",
+        "United Kingdom": "Europe", // includes England, Scotland, Wales, Great Britain
+        "Wales": "Europe", // part of United Kingdom
+
+        // NORTH AMERICA
+        "Canada": "North America",
+        "Mexico": "North America",
+        "United States": "North America",
+        "Mexico and Caribbean": "North America", // includes Mexico and Caribbean countries
+
+        // SOUTH AMERICA
+        "Argentina": "South America",
+        "Brazil": "South America",
+        "Chile": "South America",
+
+        // ASIA
+        "Afghanistan": "Asia",
+        "Armenia": "Asia", // sometimes considered Europe (Caucasus ambiguity)
+        "Bangladesh": "Asia",
+        "China": "Asia",
+        "Georgia": "Asia", // sometimes considered Europe (Caucasus ambiguity)
+        "India": "Asia",
+        "Iraq": "Asia",
+        "Israel": "Asia",
+        "Jordan": "Asia",
+        "Lebanon": "Asia",
+        "Mongolia": "Asia",
+        "Nepal": "Asia",
+        "Syria": "Asia",
+        "Tibet": "Asia", // region, not a sovereign country
+        "Turkey": "Asia", // transcontinental (Europe + Asia)
+
+        // AFRICA
+        "Egypt": "Africa", // Sinai is in Asia, but country is usually classified as Africa
+        "Mauritania": "Africa",
+
+        // OCEANIA
+        "Australia": "Oceania",
+        "New Zealand": "Oceania",
+
+        // UNDEFINED / INVALID
+        "": null // empty / undefined value
+        };
+
+//------------------------------------------------------------------------------------
+// Country variable into fields
+            function parseCountries(countryString) {
+                if (!countryString) return [];
+                return countryString.split(",").map(d => d.trim());
+            }
+
+            const expandedData = data.flatMap(d => {
+                const countries = parseCountries(d.country);
+                return countries.map(country => ({
+                    ...d,
+                    country: country,
+                    continent: countryToContinent[country] || "Other"
+                }));
+            });
+
+            const continentCounts = d3.rollup(
+                expandedData,
+                v => v.length,
+                d => d.continent
+            );
+            console.log("Juustot maanosittain:", continentCounts);
+            console.log(
+                "Kuinka monta alkuperäistä riviä:",
+                data.length,
+                "→ laajennettu:",
+                expandedData.length
+            );
+
+            // Debug: näytä mitkä maat ovat "Other"
+            const otherCountries = expandedData
+                .filter(d => d.continent === "Other")
+                .map(d => d.country);
+            const uniqueOthers = [...new Set(otherCountries)];
+            console.log("Maat jotka ovat 'Other':", uniqueOthers);
+
+
+//--------------------------------------------------------------------------------------
+            //VISUALISATION
+ // Aggregointi: continent + type + flavor + CHEESE NAMES
+            const aggregated = d3.rollup(
+                expandedData,
+                v => ({
+                    count: v.length,
+                    cheeses: [...new Set(v.map(d => d.cheese).filter(cheese => cheese))] // Käytä d.cheese!
+                }),
+                d => d.continent,
+                d => d.type,
+                d => d.flavor
+            );
+
+            // Muuntaa Map-strukturan arrayksi
+            const chartData = [];
+            aggregated.forEach((typeMap, continent) => {
+                typeMap.forEach((flavorMap, type) => {
+                    flavorMap.forEach((data, flavor) => {
+                        chartData.push({
+                            continent,
+                            type,
+                            flavor,
+                            count: data.count,
+                            cheeses: data.cheeses // Lisää juustojen nimet
+                        });
+                    });
+                });
+            });
+            
+             // SUODATIN JA VISUALISOINTI
+
+            // Analysoi yksittäiset makusanat
+            const allFlavorWords = new Set();
+            
+            chartData.forEach(d => {
+                // Pilko flavor-kenttä sanoiksi (pilkulla eroteltu)
+                const words = d.flavor.split(',').map(w => w.trim().toLowerCase()).filter(w => w);
+                words.forEach(word => allFlavorWords.add(word));
+            });
+
+            const uniqueFlavorWords = [...allFlavorWords].sort();
+            console.log("Yksittäisiä makusanoja:", uniqueFlavorWords.length);
+            console.log("Makusanat:", uniqueFlavorWords);
+
+            // Kerää kaikki unikaalit maut (kokonaiset flavor-ketjut)
+            const allFlavors = [...new Set(chartData.map(d => d.flavor))].sort();
+
+            // Helper: ota ensimmäinen makusana
+            function getPrimaryFlavorWord(flavor) {
+                if (!flavor) return "unknown";
+                return flavor.split(",")[0].trim().toLowerCase();
+            }
+
+            // Väripaletti ensimmäisen sanan mukaan
+            const flavorWordColors = {
+                // Keltainen (hapan/sitruuna)
+                "acidic": "#EDE89B",
+                "citrusy": "#EDE89B",
+                "lemon": "#EDE89B",
+                "lemony": "#EDE89B",
+                "sour": "#EDE89B",
+                "tangy": "#EDE89B",
+                "tart": "#EDE89B",
+                
+                // Ruskea (karvas/kirpeä)
+                "bitter": "#E31C53",
+                "gariticky": "#E31C53",
+                "garlicky": "#E31C53",
+                "licorice": "#E31C53",
+                "piquant": "#E31C53",
+                "pungent": "#E31C53",
+                "sharp": "#E31C53",
+                "spicy": "#E31C53",
+                "strong": "#E31C53",
+                
+                // Oranssi (palanut/karsinainen)
+                "burnt": "#E7A6C9",
+                "caramel": "#E7A6C9",
+                "butterscotch": "#E7A6C9",
+                "sweet": "#E7A6C9",
+                
+                // Kulta (voi/kermainen)
+                "buttery": "#E6E4E4",
+                "creamy": "#E6E4E4",
+                "mellow": "#E6E4E4",
+                "mild": "#E6E4E4",
+                "milky": "#E6E4E4",
+                "smooth": "#E6E4E4",
+                "subtle": "#E6E4E4",
+                
+                // Vihreä (rapeava/pähkinä)
+                "crunchy": "#845C41",
+                "nutty": "#845C41",
+                "rustic": "#845C41",
+                "smokey": "#845C41",
+                "woody": "#845C41",
+                "yeasty": "#845C41",
+                
+                // Ruskea-vihreä (maaninen)
+                "earthy": "#8EA33B",
+                "grassy": "#8EA33B",
+                "herbaceous": "#8EA33B",
+                "mushroomy": "#8EA33B",
+                "vegetal": "#8EA33B",
+                
+                // Pinkki (kukkea)
+                "floral": "#E65CA5",
+                "fruity": "#E65CA5",
+                
+                // Punainen (kokotäyteinen)
+                "full-flavored": "#0F1D62",
+                "pronounced": "#0F1D62",
+                
+                // Sininen/tumma punainen (lihaisa)
+                "meaty": "#366FF0",
+                "oceanic": "#366FF0",
+                "salty": "#366FF0",
+                "savory": "#366FF0",
+                "umami": "#366FF0"
+            };
+
+            // Luo väri-mapping jokaiselle makuarvolle
+            const flavorColorMap = {};
+            
+            chartData.forEach(d => {
+                const primaryWord = getPrimaryFlavorWord(d.flavor);
+                const colorKey = `${primaryWord}-${d.type}`; // erottele soft/hard
+
+                if (!flavorColorMap[colorKey]) {
+                    let baseColor = flavorWordColors[primaryWord];
+                    
+                    // Jos sana ei ole mappissa, käytä oletusväriä
+                    if (!baseColor) {
+                        baseColor = d.type === "hard" ? "#D32F2F" : "#1976D2"; // punainen/sininen
+                    }
+                    
+                    // Jos soft: vaalennetaan väriä hieman
+                    if (d.type === "soft") {
+                        flavorColorMap[colorKey] = lightenColor(baseColor, 15);
+                    } else {
+                        flavorColorMap[colorKey] = baseColor;
+                    }
+                }
+            });
+
+            // Helper-funktio värin tummentamiseen
+            function darkenColor(hex, percent) {
+                let r = parseInt(hex.slice(1, 3), 16);
+                let g = parseInt(hex.slice(3, 5), 16);
+                let b = parseInt(hex.slice(5, 7), 16);
+                
+                r = Math.max(0, r - (r * percent / 100));
+                g = Math.max(0, g - (g * percent / 100));
+                b = Math.max(0, b - (b * percent / 100));
+                
+                return `#${Math.round(r).toString(16).padStart(2, '0')}${Math.round(g).toString(16).padStart(2, '0')}${Math.round(b).toString(16).padStart(2, '0')}`;
+            }
+
+            // Helper-funktio värin vaalenemiseen
+            function lightenColor(hex, percent) {
+                let r = parseInt(hex.slice(1, 3), 16);
+                let g = parseInt(hex.slice(3, 5), 16);
+                let b = parseInt(hex.slice(5, 7), 16);
+                
+                r = Math.min(255, r + ((255 - r) * percent / 100));
+                g = Math.min(255, g + ((255 - g) * percent / 100));
+                b = Math.min(255, b + ((255 - b) * percent / 100));
+                
+                return `#${Math.round(r).toString(16).padStart(2, '0')}${Math.round(g).toString(16).padStart(2, '0')}${Math.round(b).toString(16).padStart(2, '0')}`;
+            }
+
+            // Funktio visualisaation piirtämiseen
+            function drawVisualization(selectedContinents, selectedFlavors) {
+                // Poista vanhat elementit
+                d3.select("svg").remove();
+                d3.select("#main-title").remove();
+                d3.select("#subtitle").remove();
+                
+                // Nollaa ja piilota cheese-list-container (älä poista!)
+                d3.select("#cheese-list-container").html("").style("display", "none");
+
+                // Lisää otsikko (ENNEN cheese-list-containeria)
+                d3.select("body")
+                    .insert("h1", "#cheese-list-container")
+                    .attr("id", "main-title")
+                    .style("text-align", "left")
+                    .style("font-family", "Cal Sans")
+                    .style("font-weight", "800")
+                    .style("font-size", "72px")
+                    .style("margin-top", "60px")
+                    .style("margin-left", "50px")
+                    .style("margin-bottom", "10px")
+                    .style("color", "#EDE89B")
+                    .text("Where does the cheese come from?");
+
+                // Lisää alaotsikko (ENNEN cheese-list-containeria)
+                d3.select("body")
+                    .insert("h2", "#cheese-list-container")
+                    .attr("id", "subtitle")
+                    .style("text-align", "left")
+                    .style("font-family", "Cal Sans, sans-serif")
+                    .style("font-weight", "400")
+                    .style("font-size", "24px")
+                    .style("margin-left", "55px")
+                    .style("margin-top", "6px")
+                    .style("margin-bottom", "2px")
+                    .style("color", "#353534")
+                    .text("Filter below and see how do these continents taste like!");
+
+                // Poista vanha flavor legend
+                d3.select("#flavor-legend").remove();
+
+                // Lisää flavor groups legend (ENNEN cheese-list-containeria)
+                const flavorLegendContainer = d3.select("body")
+                    .insert("div", "#cheese-list-container")
+                    .attr("id", "flavor-legend")
+                    .style("margin-left", "55px")
+                    .style("margin-top", "30px")
+                    .style("margin-bottom", "5px");
+
+                flavorLegendContainer.append("h4")
+                    .style("margin", "0 0 10px 0")
+                    .style("font-family", "Cal Sans, sans-serif")
+                    .style("font-size", "16px")
+                    .style("font-weight", "600")
+                    .style("color", "#353534")
+                    .text("Flavour groups:");
+
+                const flavorLegendItems = flavorLegendContainer.append("div")
+                    .style("display", "flex")
+                    .style("flex-wrap", "wrap")
+                    .style("gap", "15px");
+
+                const flavorGroups = [
+                    { color: "#EDE89B", label: "bitter" },
+                    { color: "#E31C53", label: "strong" },
+                    { color: "#E7A6C9", label: "sweet" },
+                    { color: "#F0F0F0", label: "mild" },
+                    { color: "#845C41", label: "rustic" },
+                    { color: "#8EA33B", label: "herbal" },
+                    { color: "#E65CA5", label: "flowery" },
+                    { color: "#0F1D62", label: "deep" },
+                    { color: "#366FF0", label: "oceanic" }
+                ];
+
+                flavorGroups.forEach(flavor => {
+                    const item = flavorLegendItems.append("div")
+                        .style("display", "flex")
+                        .style("align-items", "center")
+                        .style("gap", "5px");
+
+                    item.append("div")
+                        .style("width", "20px")
+                        .style("height", "20px")
+                        .style("background-color", flavor.color)
+                        .style("border", "1px solid #353534");
+
+                    item.append("span")
+                        .style("font-family", "Cal Sans, sans-serif")
+                        .style("font-size", "14px")
+                        .style("color", "#353534")
+                        .text(flavor.label);
+                });
+
+                // Suodata data vain valittuihin maanosiin ja makuihin
+                const filteredData = chartData.filter(d => 
+                    selectedContinents.includes(d.continent) &&
+                    selectedFlavors.includes(d.flavor)
+                );
+                
+                // Jatka otsikkojen ja SVG:n piirtämistä, vaikka ei olisi dataa
+                if (filteredData.length === 0) {
+                    console.log("Ei dataa valituilla suodattimilla - näytetään tyhjä alue");
+                }
+
+                // SVG dimensiot - luodaan AINA
+                const margin = { top: 40, right: 20, bottom: 90, left: 60 };
+                const width = 1200 - margin.left - margin.right;
+                const height = 700 - margin.top - margin.bottom;
+
+                const svg = d3.select("body")
+                    .insert("svg", "#cheese-list-container")
+                    .attr("width", width + margin.left + margin.right)
+                    .attr("height", height + margin.top + margin.bottom)
+                    .append("g")
+                    .attr("transform", `translate(${margin.left},${margin.top})`);
+
+                // X-akseli: 0-100 (prosentit)
+                const xScale = d3.scaleLinear()
+                    .domain([0, 100])
+                    .range([0, width]);
+
+                // Y-akseli (prosentit 0-100)
+                const yScale = d3.scaleLinear()
+                    .domain([0, 100])
+                    .range([height, 0]);
+
+                // Kontinentit (suodatetut)
+                const activeContinents = [...new Set(filteredData.map(d => d.continent))];
+                
+                // Piirretään data vain jos sitä on
+                if (filteredData.length > 0) {
+                    // Laske kunkin kontinentin yhteismäärä
+                    const continentTotals = {};
+                    activeContinents.forEach(continent => {
+                        continentTotals[continent] = d3.sum(
+                            filteredData.filter(d => d.continent === continent),
+                            d => d.count
+                        );
+                    });
+
+                // Laske kokonaismäärä (vain valituista)
+                const grandTotal = d3.sum(Object.values(continentTotals));
+
+                // Laske kontinenttien kumulatiiviset prosentit x-akselilla
+                const gapPercentPerGap = 1.5; // 0.5% väli jokaisen välin välillä
+                const totalGaps = Math.max(0, activeContinents.length - 1); // Väli-lukumäärä
+                const totalGapPercent = totalGaps * gapPercentPerGap; // Kokonaisvälit
+                const availablePercent = 100 - totalGapPercent; // Jäljelle jäävä prosentti kontinenteille
+                
+                // Normalisoi kontinenttien prosentit väleistä huolimatta
+                let cumulativePercent = 0;
+                const continentPositions = {};
+                activeContinents.forEach((continent, index) => {
+                    const originalPercent = (continentTotals[continent] / grandTotal) * 100;
+                    const normalizedPercent = originalPercent * (availablePercent / 100); // Skaalaa käytettävissä olevaan tilaan
+                    continentPositions[continent] = {
+                        start: cumulativePercent,
+                        end: cumulativePercent + normalizedPercent,
+                        width: normalizedPercent
+                    };
+                    cumulativePercent += normalizedPercent;
+                    if (index < activeContinents.length - 1) {
+                        cumulativePercent += gapPercentPerGap; // Lisää väli paitsi viimeisen jälkeen
+                    }
+                });
+
+                // Akseleit ei piirretä, koska halutaan puhdas visualisointi
+
+                // Piirrä rivit: continent ryhmittäin, type-väreillä
+                activeContinents.forEach(continent => {
+                    const continentData = filteredData.filter(d => d.continent === continent);
+                    const types = ["soft", "hard"];
+                    const continentTotal = continentTotals[continent];
+                    const positions = continentPositions[continent];
+
+                    let yOffset = 0;
+
+                    types.forEach(type => {
+                        const typeData = continentData.filter(d => d.type === type);
+                        const typeCount = d3.sum(typeData, d => d.count);
+                        const typePercent = (typeCount / continentTotal) * 100;
+
+                        if (typeCount > 0) {
+                            // Laske makujen prosentit
+                            const flavorData = typeData.map(d => ({
+                                flavor: d.flavor,
+                                count: d.count,
+                                percent: (d.count / typeCount) * 100
+                            }));
+
+                            flavorData.sort((a, b) => b.count - a.count);
+
+                            let flavorXOffset = 0;
+
+                            flavorData.forEach((flavor, index) => {
+                                const flavorWidth = xScale(positions.width * flavor.percent / 100);
+                                
+                                // Hae väri ensimmäisen sanan ja tyypin perusteella
+                                const primaryWord = getPrimaryFlavorWord(flavor.flavor);
+                                const colorKey = `${primaryWord}-${type}`;
+                                const flavorColor = flavorColorMap[colorKey];
+                                
+                                // Etsi cheeses-data tästä flavorista
+                                const flavorDataObj = typeData.find(d => d.flavor === flavor.flavor);
+                                const cheeses = flavorDataObj ? flavorDataObj.cheeses : [];
+                                const flavorName = flavor.flavor;
+                                
+                                svg.append("rect")
+                                    .attr("class", "flavor-rect")
+                                    .attr("x", xScale(positions.start + flavorXOffset))
+                                    .attr("y", yScale(yOffset + typePercent))
+                                    .attr("width", flavorWidth)
+                                    .attr("height", yScale(yOffset) - yScale(yOffset + typePercent))
+                                    .attr("fill", flavorColor)
+                                    .attr("opacity", 0.9)
+                                    .style("cursor", "pointer")
+                                    .on("mouseover", function () {
+                                        d3.select(this).classed("hovered", true);
+                                    })
+                                    .on("mouseout", function () {
+                                        d3.select(this).classed("hovered", false);
+                                    })
+                                    .on("click", function() {
+                                        showCheeseList(flavorName, cheeses);
+                                    })
+                                    .append("title")
+                                    .text(`${type} - ${flavorName}: ${flavor.percent.toFixed(1)}% - Click me to see more!`);
+
+                                flavorXOffset += (positions.width * flavor.percent / 100);
+                            });
+
+                            yOffset += typePercent;
+                        }
+                    });
+
+                    // Lisää kontinentin nimi (pystysuuntaisesti)
+                    svg.append("text")
+                        .attr("x", xScale(positions.start + positions.width / 2))
+                        .attr("y", height + 12)
+                        .attr("text-anchor", "left")
+                        .attr("transform", `rotate(90, ${xScale(positions.start + positions.width / 2)}, ${height + 10})`)
+                        .style("font-size", "12px")
+                        .text(continent);
+
+                    // Lisää reuna maanosan ympärille
+                    svg.append("rect")
+                        .attr("x", xScale(positions.start))
+                        .attr("y", yScale(100))
+                        .attr("width", xScale(positions.width))
+                        .attr("height", yScale(0) - yScale(100))
+                        .attr("fill", "none")
+                        .attr("stroke", "#272727")
+                        .attr("stroke-width", 4)
+                        .attr("pointer-events", "none");
+                });
+
+                } // Suljetaan if (filteredData.length > 0) lohko
+
+                // SUODATIN VISUALISOINNIN JÄLKEEN
+                // Älä poista filter-containeria! Luo se vain jos sitä ei ole olemassa
+                let filterContainer = d3.select(".filter-container");
+                if (filterContainer.empty()) {
+                
+                const allContinents = [...new Set(chartData.map(d => d.continent))];
+                
+                filterContainer = d3.select("body")
+                    .append("div")
+                    .attr("class", "filter-container")
+                    .style("margin-top", "-10px")
+                    .style("margin-left", "60px")
+                    .style("margin-right", "20px")
+                    .style("margin-bottom", "20px")
+                    .style("padding", "0px")
+                    .style("max-width", "700px")
+                    .style("display", "flex")
+                    .style("gap", "20px")
+
+                // Maanosasuodatin (vasemmalla)
+                const continentFilterDiv = filterContainer.append("div")
+                    .style("flex", "1")
+                    .style("min-width", "300px")
+                    .style("padding", "0px");
+
+                continentFilterDiv.append("h3").text("Filter by continent").style("margin-top", "30px");
+
+                // Checkboxit (parempi käyttäjäystävällisyys)
+                const checkboxContainer = continentFilterDiv.append("div")
+                    .style("margin-bottom", "20px");
+
+                // "Valitse kaikki" -checkbox
+                const selectAllLabel = checkboxContainer.append("label")
+                    .style("margin-right", "0px")
+                    .style("margin-bottom", "5px")
+                    .style("font-size", "14px")
+                    .style("font-weight", "bold")
+                    .style("display", "block")
+                    .style("cursor", "pointer");
+
+                const selectAllCheckbox = selectAllLabel.append("input")
+                    .attr("type", "checkbox")
+                    .attr("id", "select-all-checkbox")
+                    .property("checked", selectedContinents.length === allContinents.length && selectedContinents.length > 0)
+                    .style("margin-right", "5px")
+                    .on("change", function() {
+                        const isChecked = this.checked;
+                        d3.selectAll(".continent-checkbox").property("checked", isChecked);
+                        updateVisualization();
+                    });
+
+                selectAllLabel.append("span").text("Select all");
+
+                allContinents.forEach(continent => {
+                    const isChecked = selectedContinents.includes(continent);
+                    
+                    const label = checkboxContainer.append("label")
+                        .style("margin-right", "0px")
+                        .style("margin-bottom", "5px")
+                        .style("font-size", "14px")
+                        .style("display", "block")
+                        .style("cursor", "pointer");
+
+                    label.append("input")
+                        .attr("type", "checkbox")
+                        .attr("class", "continent-checkbox")
+                        .attr("value", continent)
+                        .property("checked", isChecked)
+                        .on("change", function() {
+                            updateVisualization();
+                            // Päivitä "Valitse kaikki" -checkbox: valittu vain jos KAIKKI on valittu
+                            const allContinentCheckboxes = d3.selectAll(".continent-checkbox").nodes();
+                            const allChecked = allContinentCheckboxes.every(node => node.checked);
+                            d3.select("#select-all-checkbox").property("checked", allChecked);
+                        })
+                        .style("margin-right", "5px");
+
+                    label.append("span").text(continent);
+                });
+
+                // Makusuodatin (oikealla)
+                const flavorFilterDiv = filterContainer.append("div")
+                    .style("flex", "1")
+                    .style("min-width", "300px")
+                    .style("padding", "0px");
+
+                flavorFilterDiv.append("h3").text("Filter by flavour").style("margin-top", "30px");
+
+                // Hakukenttä makujen suodattamiseen
+                const searchInput = flavorFilterDiv.append("input")
+                    .attr("type", "text")
+                    .attr("placeholder", "Search flavours...")
+                    .style("width", "100%")
+                    .style("padding", "8px")
+                    .style("margin-bottom", "10px")
+                    .style("border", "2px solid #353534")
+                    .style("border-radius", "4px")
+                    .style("font-family", "Cal Sans, sans-serif")
+                    .style("font-size", "14px")
+                    .style("box-sizing", "border-box")
+                    .on("input", function() {
+                        const searchTerm = this.value.toLowerCase();
+                        d3.selectAll(".flavor-label").each(function() {
+                            const label = d3.select(this);
+                            const flavorText = label.select("span").text().toLowerCase();
+                            if (flavorText.includes(searchTerm)) {
+                                label.style("display", "block");
+                            } else {
+                                label.style("display", "none");
+                            }
+                        });
+                    });
+
+                const flavorCheckboxContainer = flavorFilterDiv.append("div")
+                    .style("margin-bottom", "20px")
+                    .style("max-height", "300px")
+                    .style("overflow-y", "auto");
+
+                // "Valitse kaikki maut" -checkbox
+                const selectAllFlavorsLabel = flavorCheckboxContainer.append("label")
+                    .style("margin-right", "0px")
+                    .style("margin-bottom", "5px")
+                    .style("font-size", "14px")
+                    .style("font-weight", "bold")
+                    .style("display", "block")
+                    .style("cursor", "pointer");
+
+                const selectAllFlavorsCheckbox = selectAllFlavorsLabel.append("input")
+                    .attr("type", "checkbox")
+                    .attr("id", "select-all-flavors-checkbox")
+                    .property("checked", selectedFlavors.length === allFlavors.length && selectedFlavors.length > 0)
+                    .style("margin-right", "5px")
+                    .on("change", function() {
+                        const isChecked = this.checked;
+                        // Valitse vain NÄKYVÄT checkboxit (ei piilotettuja hakutuloksia)
+                        d3.selectAll(".flavor-label").each(function() {
+                            const label = d3.select(this);
+                            if (label.style("display") !== "none") {
+                                label.select(".flavor-checkbox").property("checked", isChecked);
+                            }
+                        });
+                        updateVisualization();
+                    });
+
+                selectAllFlavorsLabel.append("span").text("Select all");
+
+                allFlavors.forEach(flavor => {
+                    const isChecked = selectedFlavors.includes(flavor) || savedFlavorStates[flavor];
+                    
+                    const label = flavorCheckboxContainer.append("label")
+                        .attr("class", "flavor-label")
+                        .style("margin-right", "0px")
+                        .style("margin-bottom", "5px")
+                        .style("font-size", "14px")
+                        .style("display", "block")
+                        .style("cursor", "pointer");
+
+                    label.append("input")
+                        .attr("type", "checkbox")
+                        .attr("class", "flavor-checkbox")
+                        .attr("value", flavor)
+                        .property("checked", isChecked)
+                        .on("change", function() {
+                            updateVisualization();
+                            // Päivitä "Valitse kaikki maut" -checkbox: valittu vain jos KAIKKI on valittu
+                            const allFlavorCheckboxes = d3.selectAll(".flavor-checkbox").nodes();
+                            const allChecked = allFlavorCheckboxes.every(node => node.checked);
+                            d3.select("#select-all-flavors-checkbox").property("checked", allChecked);
+                        })
+                        .style("margin-right", "5px");
+
+                    label.append("span").text(flavor);
+                });
+                
+                } // Suljetaan if (filterContainer.empty()) lohko
+
+            }
+
+            // Funktio juustojen listan näyttämiseen
+            function showCheeseList(flavorName, cheeses) {
+                // Etsi existing container
+                const container = d3.select("#cheese-list-container");
+                
+                // Poista vanha sisältö
+                container.html("");
+                
+                // Näytä container
+                container.style("display", "block");
+
+                container.append("h3")
+                    .style("margin-top", "0")
+                    .style("margin-bottom", "10px")
+                    .style("font-family", "Cal Sans, sans-serif")
+                    .text(`Cheeses with ${flavorName} flavour:`);
+
+                // Wrapper jolla overflow hidden
+                const wrapper = container.append("div")
+                    .style("overflow", "hidden")
+                    .style("background-color", "#EDE89B")
+                    .style("position", "relative");
+
+                // Jos juustoja on vähän, duplikoi ne jotta lista on pidempi
+                let displayCheeses = [...cheeses];
+                const minCheeses = 8;
+                while (displayCheeses.length < minCheeses) {
+                    displayCheeses = [...displayCheeses, ...cheeses];
+                }
+
+                // Laske animaation kesto: 2 sekuntia per juusto
+                const duration = displayCheeses.length * 2;
+
+                // Vaakasuuntaisesti rullaava lista
+                const scrollContainer = wrapper.append("div")
+                    .attr("id", "cheese-scroll")
+                    .style("display", "flex")
+                    .style("gap", "10px")
+            
+                    .style("padding", "6px 0")
+                    .style("white-space", "nowrap")
+                    .style("animation-duration", duration + "s");
+
+                // Lisää juustot
+                displayCheeses.forEach((cheese, i) => {
+                    scrollContainer.append("div")
+                        .attr("class", "cheese-item")
+                        .style("flex-shrink", "0")
+                        .style("font-family", "Cal Sans, sans-serif")
+                        .style("color", "#333")
+                        .text(cheese);
+                });
+            }
+
+            // Päivitä visualisointi
+            function updateVisualization() {
+                const selectedContinents = [];
+                d3.selectAll(".continent-checkbox:checked").each(function() {
+                    selectedContinents.push(this.value);
+                });
+
+                const selectedFlavors = [];
+                d3.selectAll(".flavor-checkbox:checked").each(function() {
+                    selectedFlavors.push(this.value);
+                });
+
+                console.log("Selected continents:", selectedContinents);
+                console.log("Selected flavors:", selectedFlavors);
+                
+                // Tallenna scroll-position ennen päivitystä
+                const scrollPos = window.scrollY;
+                
+                // Kutsu aina drawVisualization, se hoitaa tyhjän tilan näyttämisen
+                drawVisualization(selectedContinents, selectedFlavors);
+                
+                // Palauta scroll-position heti perään
+                window.scrollTo(0, scrollPos);
+            }
+
+            // Piirrä ensimmäinen kerta
+            const allContinents = [...new Set(chartData.map(d => d.continent))];
+            
+            // Luo cheese-list-container KERTAALLEEN (piilotettu aluksi, pysyy paikallaan)
+            d3.select("body").append("div")
+                .attr("id", "cheese-list-container")
+                .style("margin-left", "40px")
+                .style("margin-right", "20px")
+                .style("margin-bottom", "10px")
+                .style("padding", "20px")
+                .style("max-width", "1125px")
+                .style("display", "none");
+            
+            drawVisualization(allContinents, allFlavors);
+            
+            // Lisää toinen iso otsikko sivun loppuun (filter-containerin jälkeen)
+            d3.select("body").append("h1")
+                .attr("id", "second-title")
+                .style("text-align", "left")
+                .style("font-family", "Cal Sans")
+                .style("font-weight", "800")
+                .style("font-size", "72px")
+                .style("margin-top", "60px")
+                .style("margin-left", "50px")
+                .style("margin-bottom", "10px")
+                .style("color", "#EDE89B")
+                .text("Can you find your favorite cheese?");
+
+            // Lisää alaotsikko toisen otsikon alle
+            d3.select("body").append("h2")
+                .attr("id", "second-subtitle")
+                .style("text-align", "left")
+                .style("font-family", "Cal Sans, sans-serif")
+                .style("font-weight", "400")
+                .style("font-size", "24px")
+                .style("margin-left", "55px")
+                .style("margin-top", "6px")
+                .style("margin-bottom", "2px")
+                .style("color", "#353534")
+                .text("Use filters, click and explore the cheese wheel to find your favorite!");
+
+
+
+
+            // ===== UUSI SUNBURST VISUALISAATIO =====
+            // TÄRKEÄ: Rollup järjestys määrää syvyyden ulkoa sisälle
+            // 1. ryhmittely = ULKO, 2. ryhmittely = KESKI, 3. ryhmittely = SISÄ
+            const sunburstData = d3.rollup(
+                expandedDataWithMilk,
+                v => ({
+                    count: v.length,
+                    cheeses: [...new Set(v.map(d => d.cheese).filter(n => n))]
+                }),
+                d => d.milk,        // 1. = ULKO
+                d => d.type,        // 2. = KESKI
+                d => d.flavor       // 3. = SISÄ
+            );
+
+            // Muunna Map-struktuuri hierarkkiseksi arrayksi
+            const sunburstHierarchy = [];
+            sunburstData.forEach((typeMap, milk) => {
+                const milkNode = {
+                    name: milk,
+                    children: []
+                };
+                
+                typeMap.forEach((flavorMap, type) => {
+                    const typeNode = {
+                        name: type,
+                        children: []
+                    };
+                    
+                    flavorMap.forEach((data, flavor) => {
+                        typeNode.children.push({
+                            name: flavor,
+                            value: data.count,
+                            cheeses: data.cheeses
+                        });
+                    });
+                    
+                    milkNode.children.push(typeNode);
+                });
+                
+                sunburstHierarchy.push(milkNode);
+            });
+
+            // Luo root node
+            const root = {
+                name: "Cheeses",
+                children: sunburstHierarchy
+            };
+
+            console.log("Sunburst data:", root);
+
+            // Muuttujat sunburst-filttereiden tilalle
+            let selectedMilks = [...new Set(expandedDataWithMilk.map(d => d.milk))];
+            let selectedTypes = ["soft", "hard"];
+            let selectedSunburstFlavors = allFlavors;
+
+            // Piirra sunburst
+            function drawSunburst(rootData, selectedMilksFilter, selectedTypesFilter, selectedFlavorsFilter) {
+                d3.select("#sunburst-container").remove();
+                d3.select("#sunburst-legend").remove();
+                d3.select("#sunburst-cheese-list-container").remove();
+
+                // Luo legend ennen sunburstia
+                const legendContainer = d3.select("body")
+                    .insert("div", "#sunburst-filter-container")
+                    .attr("id", "sunburst-legend")
+                    .style("margin-left", "55px")
+                    .style("margin-right", "50px")
+                    .style("margin-top", "30px")
+                    .style("margin-bottom", "40px")
+                    .style("display", "flex")
+                    .style("gap", "40px")
+                    .style("flex-wrap", "wrap");
+
+                const container = d3.select("body")
+                    .insert("div", "#sunburst-filter-container")
+                    .attr("id", "sunburst-container")
+                    .style("margin-left", "140px")
+                    .style("margin-right", "50px")
+                    .style("margin-top", "10px")
+                    .style("margin-bottom", "30px");
+
+                const width = 900;
+                const height = 900;
+                const radius = Math.min(width, height) / 2;
+
+                const svg = container.append("svg")
+                    .attr("width", width)
+                    .attr("height", height)
+                    .append("g")
+                    .attr("transform", `translate(${width/2},${height/2})`);
+
+
+
+                // Suodata data ennen hierarkian rakentamista
+                const filteredDataForSunburst = expandedDataWithMilk.filter(d =>
+                    selectedMilksFilter.includes(d.milk) &&
+                    selectedTypesFilter.includes(d.type) &&
+                    selectedFlavorsFilter.includes(d.flavor)
+                );
+
+                // Rakenna hierarkia suodatetusta datasta
+                const sunburstDataFiltered = d3.rollup(
+                    filteredDataForSunburst,
+                    v => ({
+                        count: v.length,
+                        cheeses: [...new Set(v.map(d => d.cheese).filter(n => n))]
+                    }),
+                    d => d.milk,
+                    d => d.type,
+                    d => d.flavor
+                );
+
+                const sunburstHierarchyFiltered = [];
+                sunburstDataFiltered.forEach((typeMap, milk) => {
+                    const milkNode = {
+                        name: milk,
+                        children: []
+                    };
+                    
+                    typeMap.forEach((flavorMap, type) => {
+                        const typeNode = {
+                            name: type,
+                            children: []
+                        };
+                        
+                        flavorMap.forEach((data, flavor) => {
+                            typeNode.children.push({
+                                name: flavor,
+                                value: data.count,
+                                cheeses: data.cheeses
+                            });
+                        });
+                        
+                        // Lisää typeNode vain jos sillä on lapsia
+                        if (typeNode.children.length > 0) {
+                            milkNode.children.push(typeNode);
+                        }
+                    });
+                    
+                    // Lisää milkNode vain jos sillä on lapsia
+                    if (milkNode.children.length > 0) {
+                        sunburstHierarchyFiltered.push(milkNode);
+                    }
+                });
+
+                const rootFiltered = {
+                    name: "Cheeses",
+                    children: sunburstHierarchyFiltered
+                };
+
+                // Partition layout
+                const partition = d3.partition()
+                    .size([2 * Math.PI, radius])
+                    .padding(0); // Ei väliä noden hierarkian tasoja välillä
+
+                const hierarchy = d3.hierarchy(rootFiltered)
+                    .sum(d => d.value || 0)  // Vain leaf nodeilla on value, parent nodeilla 0
+                    .sort((a, b) => b.value - a.value);
+
+                const partitionData = partition(hierarchy);
+
+                // Arc generator
+                const arc = d3.arc()
+                    .startAngle(d => d.x0)
+                    .endAngle(d => d.x1)
+                    .innerRadius(d => d.y0)
+                    .outerRadius(d => d.y1);
+
+                // Väripaletti maidoille (ulkokehä) - käytä alkuperäistä rootData eikä suodatettua
+                const milkColors = d3.scaleOrdinal()
+                    .domain(rootData.children.map(d => d.name))
+                    .range(["#B29099", "#F04172", "#F1C0DA", "#861534", "#C42479", "#C14788", "#EB7CB7", "#FF0087", "#FFE0F0"]);
+
+                // Hard/soft värit
+                const typeColors = {
+                    "hard": "#505277",
+                    "soft": "#B9D4E9"
+                };
+
+                // LEGEND - Milk värit
+                const milkLegendDiv = legendContainer.append("div");
+                milkLegendDiv.append("h4")
+                    .style("margin", "0 0 10px 0")
+                    .style("font-family", "Cal Sans, sans-serif")
+                    .style("font-size", "16px")
+                    .text("Milk/Animal:");
+
+                const milkLegendItems = milkLegendDiv.append("div")
+                    .style("display", "flex")
+                    .style("flex-wrap", "wrap")
+                    .style("gap", "15px");
+
+                rootFiltered.children.forEach(milkNode => {
+                    const item = milkLegendItems.append("div")
+                        .style("display", "flex")
+                        .style("align-items", "center")
+                        .style("gap", "5px");
+
+                    item.append("div")
+                        .style("width", "20px")
+                        .style("height", "20px")
+                        .style("background-color", milkColors(milkNode.name))
+                        .style("border", "1px solid #353534");
+
+                    item.append("span")
+                        .style("font-family", "Cal Sans, sans-serif")
+                        .style("font-size", "14px")
+                        .text(milkNode.name);
+                });
+
+                // LEGEND - Type värit (soft/hard)
+                const typeLegendDiv = legendContainer.append("div");
+                typeLegendDiv.append("h4")
+                    .style("margin", "0 0 10px 0")
+                    .style("font-family", "Cal Sans, sans-serif")
+                    .style("font-size", "16px")
+                    .text("Type:");
+
+                const typeLegendItems = typeLegendDiv.append("div")
+                    .style("display", "flex")
+                    .style("gap", "15px");
+
+                Object.entries(typeColors).forEach(([type, color]) => {
+                    const item = typeLegendItems.append("div")
+                        .style("display", "flex")
+                        .style("align-items", "center")
+                        .style("gap", "5px");
+
+                    item.append("div")
+                        .style("width", "20px")
+                        .style("height", "20px")
+                        .style("background-color", color)
+                        .style("border", "1px solid #353534");
+
+                    item.append("span")
+                        .style("font-family", "Cal Sans, sans-serif")
+                        .style("font-size", "14px")
+                        .text(type);
+                });
+
+                // Piirrä sektorit
+                const arcs = svg.selectAll("path")
+                    .data(partitionData.descendants().filter(d => d.depth > 0))
+                    .enter()
+                    .append("path")
+                    .attr("d", arc)
+                    .attr("fill", d => {
+                        if (d.depth === 1) {
+                            // Ulkokehä: maidot
+                            return milkColors(d.data.name);
+                        } else if (d.depth === 2) {
+                            // Keskikehä: soft/hard (yhtenäinen väri)
+                            return typeColors[d.data.name] || "#999";
+                        } else if (d.depth === 3) {
+                            // Sisäkehä: maut (soft/hard väripohjalla, vaalennettu/tummennettu makujen perusteella)
+                            const flavor = d.data.name;
+                            const type = d.parent.data.name;
+                            const baseColor = typeColors[type] || "#999";
+                            const primaryWord = getPrimaryFlavorWord(flavor);
+                            const colorKey = `${primaryWord}-${type}`;
+                            const flavorColor = flavorColorMap[colorKey];
+                            return flavorColor || baseColor;
+                        }
+                        return "#ccc";
+                    })
+                    .attr("stroke", "#353534")
+                    .attr("stroke-width", 1)
+                    .style("cursor", "pointer")
+                    .on("mouseover", function() {
+                        d3.select(this).attr("stroke-width", 3);
+                    })
+                    .on("mouseout", function() {
+                        d3.select(this).attr("stroke-width", 2);
+                    })
+                    .on("click", function(event, d) {
+                        // Klikkaa milk-tasoa (depth === 1)
+                        if (d.depth === 1) {
+                            const milkName = d.data.name;
+                            const allMilks = [...new Set(expandedDataWithMilk.map(d => d.milk))];
+                            
+                            // Tarkista onko tämä ainoa valittu maito
+                            if (selectedMilks.length === 1 && selectedMilks[0] === milkName) {
+                                // Palauta kaikki maidot
+                                selectedMilks = allMilks;
+                                d3.selectAll(".milk-checkbox").property("checked", true);
+                                d3.select("#select-all-milk-checkbox").property("checked", true);
+                            } else {
+                                // Valitse vain tämä maito
+                                selectedMilks = [milkName];
+                                d3.selectAll(".milk-checkbox").property("checked", false);
+                                d3.selectAll(".milk-checkbox").each(function() {
+                                    if (this.value === milkName) {
+                                        d3.select(this).property("checked", true);
+                                    }
+                                });
+                                d3.select("#select-all-milk-checkbox").property("checked", false);
+                            }
+                            
+                            // Päivitä visualisointi
+                            const scrollPos = window.scrollY;
+                            drawSunburst(root, selectedMilks, selectedTypes, selectedSunburstFlavors);
+                            window.scrollTo(0, scrollPos);
+                        }
+                        // Klikkaa type-tasoa (depth === 2)
+                        else if (d.depth === 2) {
+                            const typeName = d.data.name;
+                            const allTypes = ["soft", "hard"];
+                            
+                            // Tarkista onko tämä ainoa valittu tyyppi
+                            if (selectedTypes.length === 1 && selectedTypes[0] === typeName) {
+                                // Palauta molemmat tyypit
+                                selectedTypes = allTypes;
+                                d3.selectAll(".type-checkbox").property("checked", true);
+                            } else {
+                                // Valitse vain tämä tyyppi
+                                selectedTypes = [typeName];
+                                d3.selectAll(".type-checkbox").property("checked", false);
+                                d3.selectAll(".type-checkbox").each(function() {
+                                    if (this.value === typeName) {
+                                        d3.select(this).property("checked", true);
+                                    }
+                                });
+                            }
+                            
+                            // Päivitä visualisointi
+                            const scrollPos = window.scrollY;
+                            drawSunburst(root, selectedMilks, selectedTypes, selectedSunburstFlavors);
+                            window.scrollTo(0, scrollPos);
+                        } else if (d.depth === 3) {
+                            // Flavor-klikkaus
+                            const flavorName = d.data.name;
+                            const cheeses = d.data.cheeses || [];
+                            showSunburstCheeseList(flavorName, cheeses);
+                        }
+                    })
+                    .append("title")
+                    .text(d => {
+                        // Laske prosenttiosuus parent-nodesta (oma taso)
+                        const parentValue = d.parent ? d.parent.value : hierarchy.value;
+                        const percentage = ((d.value / parentValue) * 100).toFixed(1);
+                        const clickHint = (d.depth === 1 || d.depth === 2) ? " - Click to filter!" : "";
+                        return `${d.data.name}: ${percentage}% (${d.value || 1})${clickHint}`;
+                    });
+
+                // SUNBURST FILTTERIT - Älä poista filter-containeria! Luo se vain jos sitä ei ole olemassa
+                let sunburstFilterContainer = d3.select("#sunburst-filter-container");
+                if (sunburstFilterContainer.select(".sunburst-milk-filter").empty()) {
+                    const allMilks = [...new Set(expandedDataWithMilk.map(d => d.milk))];
+
+                    // Milk-suodatin (vasemmalla)
+                    const milkFilterDiv = sunburstFilterContainer.append("div")
+                        .attr("class", "sunburst-milk-filter")
+                        .style("flex", "1")
+                        .style("min-width", "300px")
+                        .style("padding", "0px");
+
+                    milkFilterDiv.append("h3").text("Filter by milk").style("margin-top", "30px");
+
+                    const milkCheckboxContainer = milkFilterDiv.append("div")
+                        .style("margin-bottom", "20px");
+
+                    // "Valitse kaikki maidot" -checkbox
+                    const selectAllMilkLabel = milkCheckboxContainer.append("label")
+                        .style("margin-right", "0px")
+                        .style("margin-bottom", "5px")
+                        .style("font-size", "14px")
+                        .style("font-weight", "bold")
+                        .style("display", "block")
+                        .style("cursor", "pointer");
+
+                    const selectAllMilkCheckbox = selectAllMilkLabel.append("input")
+                        .attr("type", "checkbox")
+                        .attr("id", "select-all-milk-checkbox")
+                        .property("checked", selectedMilks.length === allMilks.length && selectedMilks.length > 0)
+                        .style("margin-right", "5px")
+                        .on("change", function() {
+                            const isChecked = this.checked;
+                            d3.selectAll(".milk-checkbox").property("checked", isChecked);
+                            updateSunburst();
+                        });
+
+                    selectAllMilkLabel.append("span").text("Select all");
+
+                    allMilks.forEach(milk => {
+                        const isChecked = selectedMilks.includes(milk);
+                        
+                        const label = milkCheckboxContainer.append("label")
+                            .style("margin-right", "0px")
+                            .style("margin-bottom", "5px")
+                            .style("font-size", "14px")
+                            .style("display", "block")
+                            .style("cursor", "pointer");
+
+                        label.append("input")
+                            .attr("type", "checkbox")
+                            .attr("class", "milk-checkbox")
+                            .attr("value", milk)
+                            .property("checked", isChecked)
+                            .on("change", function() {
+                                updateSunburst();
+                                // Päivitä "Valitse kaikki" -checkbox
+                                const allMilkCheckboxes = d3.selectAll(".milk-checkbox").nodes();
+                                const allChecked = allMilkCheckboxes.every(node => node.checked);
+                                d3.select("#select-all-milk-checkbox").property("checked", allChecked);
+                            })
+                            .style("margin-right", "5px");
+
+                        label.append("span").text(milk);
+                    });
+
+                    // Makusuodatin (oikealla)
+                    const sunburstFlavorFilterDiv = sunburstFilterContainer.append("div")
+                        .attr("class", "sunburst-flavor-filter")
+                        .style("flex", "1")
+                        .style("min-width", "300px")
+                        .style("padding", "0px");
+
+                    sunburstFlavorFilterDiv.append("h3").text("Filter by flavour").style("margin-top", "30px");
+
+                    // Hakukenttä makujen suodattamiseen
+                    const sunburstSearchInput = sunburstFlavorFilterDiv.append("input")
+                        .attr("type", "text")
+                        .attr("placeholder", "Search flavours...")
+                        .style("width", "100%")
+                        .style("padding", "8px")
+                        .style("margin-bottom", "10px")
+                        .style("border", "2px solid #353534")
+                        .style("border-radius", "4px")
+                        .style("font-family", "Cal Sans, sans-serif")
+                        .style("font-size", "14px")
+                        .style("box-sizing", "border-box")
+                        .on("input", function() {
+                            const searchTerm = this.value.toLowerCase();
+                            d3.selectAll(".sunburst-flavor-label").each(function() {
+                                const label = d3.select(this);
+                                const flavorText = label.select("span").text().toLowerCase();
+                                if (flavorText.includes(searchTerm)) {
+                                    label.style("display", "block");
+                                } else {
+                                    label.style("display", "none");
+                                }
+                            });
+                        });
+
+                    const sunburstFlavorCheckboxContainer = sunburstFlavorFilterDiv.append("div")
+                        .style("margin-bottom", "20px")
+                        .style("max-height", "300px")
+                        .style("overflow-y", "auto");
+
+                    // "Valitse kaikki maut" -checkbox
+                    const selectAllSunburstFlavorsLabel = sunburstFlavorCheckboxContainer.append("label")
+                        .style("margin-right", "0px")
+                        .style("margin-bottom", "5px")
+                        .style("font-size", "14px")
+                        .style("font-weight", "bold")
+                        .style("display", "block")
+                        .style("cursor", "pointer");
+
+                    const selectAllSunburstFlavorsCheckbox = selectAllSunburstFlavorsLabel.append("input")
+                        .attr("type", "checkbox")
+                        .attr("id", "select-all-sunburst-flavors-checkbox")
+                        .property("checked", selectedSunburstFlavors.length === allFlavors.length && selectedSunburstFlavors.length > 0)
+                        .style("margin-right", "5px")
+                        .on("change", function() {
+                            const isChecked = this.checked;
+                            d3.selectAll(".sunburst-flavor-label").each(function() {
+                                const label = d3.select(this);
+                                if (label.style("display") !== "none") {
+                                    label.select(".sunburst-flavor-checkbox").property("checked", isChecked);
+                                }
+                            });
+                            updateSunburst();
+                        });
+
+                    selectAllSunburstFlavorsLabel.append("span").text("Select all");
+
+                    allFlavors.forEach(flavor => {
+                        const isChecked = selectedSunburstFlavors.includes(flavor);
+                        
+                        const label = sunburstFlavorCheckboxContainer.append("label")
+                            .attr("class", "sunburst-flavor-label")
+                            .style("margin-right", "0px")
+                            .style("margin-bottom", "5px")
+                            .style("font-size", "14px")
+                            .style("display", "block")
+                            .style("cursor", "pointer");
+
+                        label.append("input")
+                            .attr("type", "checkbox")
+                            .attr("class", "sunburst-flavor-checkbox")
+                            .attr("value", flavor)
+                            .property("checked", isChecked)
+                            .on("change", function() {
+                                updateSunburst();
+                                // Päivitä "Valitse kaikki maut" -checkbox
+                                const allSunburstFlavorCheckboxes = d3.selectAll(".sunburst-flavor-checkbox").nodes();
+                                const allChecked = allSunburstFlavorCheckboxes.every(node => node.checked);
+                                d3.select("#select-all-sunburst-flavors-checkbox").property("checked", allChecked);
+                            })
+                            .style("margin-right", "5px");
+
+                        label.append("span").text(flavor);
+                    });
+
+                    // Type-suodatin (oikealla)
+                    const typeFilterDiv = sunburstFilterContainer.append("div")
+                        .attr("class", "sunburst-type-filter")
+                        .style("margin-left", "120px")
+                        .style("flex", "0.5")
+                        .style("min-width", "150px")
+                        .style("padding", "0px");
+
+                    typeFilterDiv.append("h3").text("Filter by type").style("margin-top", "30px");
+
+                    const typeCheckboxContainer = typeFilterDiv.append("div")
+                        .style("margin-bottom", "20px");
+
+                    const allTypes = ["soft", "hard"];
+
+                    allTypes.forEach(type => {
+                        const isChecked = true; // Aluksi molemmat valittu
+                        
+                        const label = typeCheckboxContainer.append("label")
+                            .style("margin-right", "0px")
+                            .style("margin-bottom", "5px")
+                            .style("font-size", "14px")
+                            .style("display", "block")
+                            .style("cursor", "pointer");
+
+                        label.append("input")
+                            .attr("type", "checkbox")
+                            .attr("class", "type-checkbox")
+                            .attr("value", type)
+                            .property("checked", isChecked)
+                            .on("change", function() {
+                                updateSunburst();
+                            })
+                            .style("margin-right", "5px");
+
+                        label.append("span").text(type);
+                    });
+                }
+
+                // Luo sunburst-cheese-list-container SVG:n jälkeen, ENNEN suodattimia (piilotettu aluksi)
+                d3.select("body").insert("div", "#sunburst-filter-container")
+                    .attr("id", "sunburst-cheese-list-container")
+                    .style("margin-left", "35px")
+                    .style("margin-right", "50px")
+                    .style("margin-bottom", "10px")
+                    .style("padding", "20px")
+                    .style("max-width", "1050px")
+                    .style("display", "none");
+            }
+
+            // Funktio sunburst juustojen listan päivittämiseen
+            function showSunburstCheeseList(flavorName, cheeses) {
+                // Etsi existing container
+                const container = d3.select("#sunburst-cheese-list-container");
+                
+                // Poista vanha sisältö
+                container.html("");
+                
+                // Näytä container
+                container.style("display", "block");
+                
+                // Lisää otsikko
+                container.append("h3")
+                    .style("margin-top", "0")
+                    .style("margin-bottom", "10px")
+                    .style("font-family", "Cal Sans, sans-serif")
+                    .text(`Cheeses with ${flavorName} flavour:`);
+
+                // Wrapper jolla overflow hidden
+                const wrapper = container.append("div")
+                    .style("overflow", "hidden")
+                    .style("background-color", "#EDE89B")
+                    .style("position", "relative");
+
+                // Jos juustoja on vähän, duplikoi ne jotta lista on pidempi
+                let displayCheeses = [...cheeses];
+                const minCheeses = 8;
+                while (displayCheeses.length < minCheeses && cheeses.length > 0) {
+                    displayCheeses = displayCheeses.concat(cheeses);
+                }
+
+                // Laske animaation kesto: 2 sekuntia per juusto
+                const duration = Math.max(displayCheeses.length * 2, 4);
+
+                // Vaakasuuntaisesti rullaava lista
+                const scrollContainer = wrapper.append("div")
+                    .attr("id", "sunburst-cheese-scroll")
+                    .style("display", "flex")
+                    .style("gap", "10px")
+                    .style("padding", "6px 0")
+                    .style("white-space", "nowrap")
+                    .style("animation-name", "scroll-left")
+                    .style("animation-duration", duration + "s")
+                    .style("animation-timing-function", "linear")
+                    .style("animation-iteration-count", "infinite");
+
+                // Lisää juustot
+                displayCheeses.forEach((cheese) => {
+                    scrollContainer.append("div")
+                        .attr("class", "sunburst-cheese-item")
+                        .style("flex-shrink", "0")
+                        .style("font-family", "Cal Sans, sans-serif")
+                        .style("color", "#333")
+                        .text(cheese);
+                });
+            }
+
+            // Päivitä sunburst-visualisaatiota
+            function updateSunburst() {
+                const selectedMilksForUpdate = [];
+                d3.selectAll(".milk-checkbox:checked").each(function() {
+                    selectedMilksForUpdate.push(this.value);
+                });
+
+                const selectedTypesForUpdate = [];
+                d3.selectAll(".type-checkbox:checked").each(function() {
+                    selectedTypesForUpdate.push(this.value);
+                });
+
+                const selectedFlavorsForUpdate = [];
+                d3.selectAll(".sunburst-flavor-checkbox:checked").each(function() {
+                    selectedFlavorsForUpdate.push(this.value);
+                });
+
+                selectedMilks = selectedMilksForUpdate;
+                selectedTypes = selectedTypesForUpdate;
+                selectedSunburstFlavors = selectedFlavorsForUpdate;
+
+                // Tallenna scroll-position ennen päivitystä
+                const scrollPos = window.scrollY;
+                
+                drawSunburst(root, selectedMilks, selectedTypes, selectedSunburstFlavors);
+                
+                // Palauta scroll-position
+                window.scrollTo(0, scrollPos);
+            }
+
+            // Luo sunburst-filter-container KERTAALLEEN ennen visualisointia (että se pysyy paikoillaan)
+            d3.select("body").append("div")
+                .attr("id", "sunburst-filter-container")
+                .style("margin-top", "20px")
+                .style("margin-left", "60px")
+                .style("margin-right", "20px")
+                .style("margin-bottom", "20px")
+                .style("padding", "0px")
+                .style("max-width", "700px")
+                .style("display", "flex")
+                .style("gap", "20px");
+            
+            // Kutsu sunburst piirtoa
+            drawSunburst(root, selectedMilks, selectedTypes, selectedSunburstFlavors);
+
+            // Data source footer
+            d3.select("body").append("div")
+                .attr("id", "data-source")
+                .style("margin-top", "60px")
+                .style("margin-bottom", "30px")
+                .style("margin-left", "50px")
+                .style("margin-right", "50px")
+                .style("font-family", "Cal Sans, sans-serif")
+                .style("font-size", "14px")
+                .style("color", "#353534")
+                .html("The visualisation is based on <a href=\"https://github.com/rfordatascience/tidytuesday/blob/main/data/2024/2024-06-04/cheeses.csv\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#E31C53;\">this dataset</a>.");
+
+            d3.select("#data-source").append("p")
+                .style("margin", "6px 0 0")
+                .text("This visualisation was created as the final project for the Creative Computation course at Aalto ARTS VCD in spring 2025.");
+
+
+        }); 
+
+        
+
+</script>
+
+<script>
+    const reportCheeseDataHeight = () => {
+        window.parent.postMessage({
+            type: "cheese-data-resize",
+            height: Math.max(
+                document.body.scrollHeight,
+                document.documentElement.scrollHeight
+            )
+        }, "*");
+    };
+
+    const resizeObserver = new ResizeObserver(reportCheeseDataHeight);
+    resizeObserver.observe(document.body);
+    resizeObserver.observe(document.documentElement);
+    window.addEventListener("load", reportCheeseDataHeight);
+</script>
+</body>
