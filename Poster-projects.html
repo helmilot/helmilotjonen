@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sivu 2</title>
+  <title>Paintings</title>
   <script type="module" src="./assets/components/html-css-viewer.js"></script>
   <link rel="icon" href="faviconhelmi2.svg" />
   <link rel="stylesheet" href="mainstyles.css">
@@ -190,6 +190,20 @@
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+
+  .kuva img.kokonaan {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .kuvalohko.peura-kuvat .kuva img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .kuvalohko.peura-kuvat {
+    grid-template-columns: 1.333fr 0.75fr 0.752fr;
   }
 
   /* Teksti kuvan päällä */
@@ -380,7 +394,6 @@
   <navi>
     <a href="business/index.html">Biz</a>
     <div class="dropdown">
-      <a href="business/internationalization.html">Internationalization</a>
       <a href="business/branding.html">Branding</a>
       <a href="business/leadership.html">Leadership</a>
     </div>
@@ -399,6 +412,42 @@
   </div>
 </div>
 
+  <div class="rullaava" aria-hidden="false">
+    <div class="wrap">
+    <span class="item">Peura 11/2026</span>
+    <span class="item">Peura 11/2026</span>
+    <span class="item">Peura 11/2026</span>
+    <span class="item">Peura 11/2026</span>
+  </div>
+  </div>
+
+<div class="kuvalohko k3 peura-kuvat">
+  <div class="kuva"><img class="kokonaan" src="./assets/img/Paintings/Peura 20.1.webp" alt="Peura 20.1"></div>
+  <div class="kuva"><img src="./assets/img/Paintings/Peura 20.2.webp" alt="Peura 20.2"></div>
+  <div class="kuva"><img src="./assets/img/Paintings/Peura 20.3.webp" alt="Peura 20.3"></div>
+</div>
+
+  <div class="alateksti2">
+    The brief called for a specific colour palette and an abstract approach. I kept the palette but also introduced representational elements. This successfully added an intriguing new layer to the work while keeping the abstract world alive alongside it.
+  </div>
+
+  <div class="rullaava" aria-hidden="false">
+    <div class="wrap">
+    <span class="item">Musiikkia 10/2026</span>
+    <span class="item">Musiikkia 10/2026</span>
+    <span class="item">Musiikkia 10/2026</span>
+    <span class="item">Musiikkia 10/2026</span>
+  </div>
+  </div>
+
+<div class="kuvalohko k2">
+  <div class="kuva"><img src="./assets/img/Paintings/19.1 Musiikkia.webp" alt="Musiikkia"></div>
+  <div class="kuva"><img src="./assets/img/Paintings/19.2 Musiikkia.webp" alt="Musiikkia"></div>
+</div>
+
+  <div class="alateksti2">
+    How can the harmony of an orchestra be captured in a way that feels almost melodic? That’s what I explored with a music-loving friend, for whom I painted this piece. In the final work, we are clearly on stage. Can you feel the audience?
+  </div>
 
   <div class="rullaava" aria-hidden="false">
     <div class="wrap">
