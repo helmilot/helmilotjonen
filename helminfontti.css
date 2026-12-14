@@ -1,0 +1,41 @@
+@font-face {
+  font-family: "Helminfontti";
+  src: url("./assets/fonts/Helminfontti/Helminfontti-Regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helminfontti";
+  src: url("./assets/fonts/Helminfontti/Helminfontti-Bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helminfontti";
+  src: url("./assets/fonts/Helminfontti/Helminfontti-Italic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helminfontti";
+  src: url("./assets/fonts/Helminfontti/Helminfontti-BoldItalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
+body:not(.home-page):not(.font-excluded),
+body:not(.home-page):not(.font-excluded) * {
+  font-family: "Helminfontti", sans-serif !important;
+}
+
+body.home-page .navicontainer,
+body.home-page .navicontainer * {
+  font-family: "Helminfontti", sans-serif !important;
+}
