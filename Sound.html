@@ -31,6 +31,11 @@
         background: #f2f2f2;
       }
 
+      body,
+      body * {
+        font-weight: 400 !important;
+      }
+
             #p5-canvas {
       position: fixed;
       top: 0;
@@ -192,6 +197,12 @@
       column-count: 2;
       column-gap: 24px;
       margin: 12px 0 16px;
+    }
+
+    .sound-intro,
+    .sound-description {
+      color: #000 !important;
+      text-shadow: 0 0 0.35px currentColor;
     }
 
     .sound-item audio {
@@ -393,7 +404,6 @@
   <navi>
     <a href="business/index.html">Biz</a>
     <div class="dropdown">
-      <a href="business/internationalization.html">Internationalization</a>
       <a href="business/branding.html">Branding</a>
       <a href="business/leadership.html">Leadership</a>
     </div>
