@@ -1,3 +1,5 @@
+@import url("./cursor.css");
+
 @font-face {
     font-family: "Helminfontti";
     src: url("./assets/fonts/Helminfontti/Helminfontti-Regular.otf") format("opentype");
