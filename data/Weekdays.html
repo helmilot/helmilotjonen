@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekdays</title>
+  <link rel="icon" href="../faviconhelmi2.svg">
+  <link rel="stylesheet" href="../mainstyles.css">
+  <style>
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      color: #000;
+      background: #f2f2f2;
+    }
+
+    .navicontainer {
+      display: flex;
+      justify-content: center;
+      padding: 17px 28px 0;
+      position: fixed;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .navi {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .navi a {
+      color: rgb(66, 65, 65) !important;
+      text-decoration: none;
+      font-size: 16px;
+      background: #d9dadb;
+    }
+
+    .navi a.alleviivattu {
+      text-decoration: underline;
+    }
+
+    .navi a:hover {
+      color: #b3bdb0 !important;
+    }
+
+    .navi navi {
+      position: relative;
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 200px;
+      padding: 10px 0;
+      background: #dbeaf1;
+      z-index: 1000;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .navi navi:hover .dropdown {
+      display: block;
+    }
+
+    .dropdown a {
+      display: block;
+      padding: 8px 20px;
+      white-space: nowrap;
+      background: transparent;
+    }
+
+    .dropdown a:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      padding: 10px;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1001;
+      background: #d9dadb;
+      border-radius: 4px;
+    }
+
+    .hamburger span {
+      width: 25px;
+      height: 3px;
+      margin: 3px 0;
+      background-color: rgb(66, 65, 65);
+    }
+
+    .mobile-menu-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 80px 30px 30px;
+      background: #f2f2f2;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .mobile-menu-overlay.active {
+      display: block;
+    }
+
+    .mobile-menu-overlay .navi,
+    .mobile-menu-overlay .navi2 {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0;
+    }
+
+    .mobile-menu-overlay .navi {
+      gap: 20px;
+    }
+
+    .mobile-menu-overlay .navi a {
+      font-size: 24px;
+      background: none;
+    }
+
+    .mobile-menu-overlay .navi2 {
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .mobile-menu-overlay .navi2 a {
+      font-size: 20px;
+      background: none;
+    }
+
+    main {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 24px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      padding: 90px 20px 30px;
+    }
+
+    .sketch-frame {
+      width: min(96vw, 1200px);
+      aspect-ratio: 16 / 10;
+      border: 0;
+      background: #fff;
+    }
+
+    .description {
+      max-width: 720px;
+      margin: 0;
+      color: #363636;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .navicontainer {
+        display: none !important;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .sketch-frame {
+        width: 96vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hamburger" onclick="toggleMobileMenu()" aria-label="Avaa valikko">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="mobile-menu-overlay" id="mobileMenu">
+    <div class="navi">
+      <navi><a href="../Introduction.html" onclick="toggleMobileMenu()">Intro</a></navi>
+      <navi><a href="../arts/index.html" onclick="toggleMobileMenu()">Arts</a></navi>
+      <navi><a href="index.html" class="alleviivattu" onclick="toggleMobileMenu()">Data</a></navi>
+      <navi><a href="../business/index.html" onclick="toggleMobileMenu()">Biz</a></navi>
+      <navi><a href="../Experimental-pages.html" onclick="toggleMobileMenu()">Experimental</a></navi>
+    </div>
+    <div class="navi2">
+      <a href="../creative-computation.html" onclick="toggleMobileMenu()">Creative Computation</a>
+      <a href="Weekdays.html" onclick="toggleMobileMenu()">Weekdays</a>
+    </div>
+  </div>
+
+  <div class="navicontainer">
+    <div class="nav-logo">
+      <a href="../index.html">
+        <img src="../helmilogo.svg" alt="Helmi logo">
+      </a>
+    </div>
+    <div class="navi">
+      <navi><a href="../Introduction.html">Intro</a></navi>
+      <navi>
+        <a href="../arts/index.html">Arts</a>
+        <div class="dropdown">
+          <a href="../Poster-projects.html">Paintings</a>
+          <a href="../Posters.html">Posters</a>
+          <a href="../Illustration.html">Illustration</a>
+          <a href="../Objects-dart.html">Objects d'art</a>
+          <a href="../Jewellery lines.html">Jewellery</a>
+          <a href="../Motion.html">Motion</a>
+          <a href="../Sound.html">Sound</a>
+        </div>
+      </navi>
+      <navi>
+        <a href="index.html" class="alleviivattu">Data</a>
+        <div class="dropdown">
+          <a href="../creative-computation.html">Creative Computation</a>
+          <a href="Weekdays.html">Weekdays</a>
+        </div>
+      </navi>
+      <navi>
+        <a href="../business/index.html">Biz</a>
+        <div class="dropdown">
+          <a href="../business/branding.html">Branding</a>
+          <a href="../business/leadership.html">Leadership</a>
+        </div>
+      </navi>
+      <navi><a href="../Experimental-pages.html">Experimental</a></navi>
+    </div>
+  </div>
+
+  <main>
+    <iframe
+      class="sketch-frame"
+      src="https://editor.p5js.org/lotjonh1/full/5QJTMmA1U"
+      title="Weekdays p5.js -luonnos"
+      loading="lazy"
+      allow="fullscreen">
+    </iframe>
+    <p class="description">This work was part of the Aalto ARTS Creative Computation course in 2025, where we experimented with the p5.js platform.</p>
+  </main>
+
+  <script>
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('active');
+    }
+  </script>
+</body>
+</html>
